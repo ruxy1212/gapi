@@ -19,6 +19,35 @@ export type SanitizedCountry = {
   noise?: string[]
 }
 
+const LABEL_FIELD_PRIORITY = ["name", "flag", "capital", "region", "population"] as const;
+type LabelField = typeof LABEL_FIELD_PRIORITY[number];
+
+export const getHiddenLabelFields = (corrupted: SanitizedCountry): LabelField[] => {
+  return LABEL_FIELD_PRIORITY.filter((field) => corrupted[field] === "????");
+}
+
+const formatFieldValue = (country: SanitizedCountry, field: LabelField): string => {
+  const value = country[field];
+
+  if (field === "population") {
+    return typeof value === "number" ? value.toLocaleString() : String(value);
+  }
+
+  return String(value);
+}
+
+export const formatOptionLabelFromHiddenFields = (
+  option: SanitizedCountry,
+  hiddenFields: LabelField[],
+) => {
+  if (hiddenFields.length === 0) {
+    return option.name;
+  }
+
+  const labelFields = hiddenFields.slice(0, Math.min(hiddenFields.length, 2));
+  return labelFields.map((field) => formatFieldValue(option, field)).join(", ");
+}
+
 export const corruptCountryData = (allCountries: SanitizedCountry[], level: CorruptionLevel) => {
   const correct = pickOne(allCountries);
   let corrupted = { ...correct };
@@ -171,3 +200,30 @@ const pickRandom = <T>(array: T[], count: number): T[] => {
 const pickOne = <T>(array: T[]): T => {
   return array[Math.floor(Math.random() * array.length)];
 }
+
+// const PRIORITY: (keyof SanitizedCountry)[] = [
+//   "flag",
+//   "name",
+//   "capital",
+//   "region",
+//   "population",
+// ];
+
+// export function formatHiddenFields(
+//   item: SanitizedCountry,
+//   correct: SanitizedCountry
+// ): string {
+//   const missing = PRIORITY.filter((k) => item[k] === "????").slice(0, 2);
+
+//   return missing
+//     .map((key) => {
+//       const value = correct[key];
+
+//       if (key === "population") {
+//         return `(${value} population)`;
+//       }
+
+//       return String(value);
+//     })
+//     .join(" ");
+// }

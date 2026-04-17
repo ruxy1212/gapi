@@ -1,6 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { corruptCountryData, generateOptions, normalizeCountry, type CorruptionLevel, type SanitizedCountry } from './utils/helper'
+import {
+  corruptCountryData,
+  formatOptionLabelFromHiddenFields,
+  generateOptions,
+  getHiddenLabelFields,
+  normalizeCountry,
+  type CorruptionLevel,
+  type SanitizedCountry,
+} from './utils/helper'
 
 type GameState = {
   correct: SanitizedCountry;
@@ -112,6 +120,7 @@ function App() {
 
   if (!state) return <div>Loading...</div>;
   const canAnswer = state.status === 'playing';
+  const hiddenLabelFields = getHiddenLabelFields(state.corrupted);
 
   return (
     <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100">
@@ -156,12 +165,12 @@ function App() {
                   disabled={!canAnswer}
                   className={[
                     'game-btn rounded-xl px-4 py-3 text-left font-semibold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-80',
-                    isSelected && state.status === 'correct' ? 'border-emerald-300/80 text-emerald-100' : '',
-                    isSelected && state.status === 'wrong' ? 'border-rose-300/80 text-rose-100' : '',
-                    !isSelected && state.status === 'wrong' && isCorrectChoice ? 'border-emerald-300/70 text-emerald-100' : '',
+                    isSelected && state.status === 'correct' ? 'border-green-600/80 text-emerald-100' : '',
+                    isSelected && state.status === 'wrong' ? 'border-rose-600/80 text-rose-100' : '',
+                    !isSelected && state.status === 'wrong' && isCorrectChoice ? 'border-green-500/70 text-emerald-100' : '',
                   ].join(' ')}
                 >
-                  {opt.flag} {opt.name}
+                  {formatOptionLabelFromHiddenFields(opt, hiddenLabelFields)}
                 </motion.button>
               );
             })}
