@@ -135,10 +135,16 @@ export const isSolvable = (corrupted: SanitizedCountry, correct: SanitizedCountr
 }
 
 export const generateOptions = (correct: SanitizedCountry, allCountries: SanitizedCountry[]) => {
-  const distractors: SanitizedCountry[] = allCountries
-    .filter(c => c.region === correct.region)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3);
+  const regional = allCountries.filter(c => c.region === correct.region && c.name !== correct.name);
+  const globalPool = allCountries.filter(c => c.name !== correct.name);
+
+  const distractors: SanitizedCountry[] = shuffle(regional).slice(0, 3);
+
+  if (distractors.length < 3) {
+    const existing = new Set(distractors.map(c => c.name));
+    const fallback = shuffle(globalPool).filter(c => !existing.has(c.name)).slice(0, 3 - distractors.length);
+    distractors.push(...fallback);
+  }
 
   return shuffle([correct, ...distractors]);
 }
