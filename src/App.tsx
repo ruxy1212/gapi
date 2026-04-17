@@ -118,7 +118,7 @@ function App() {
     run();
   }, []);
 
-  if (!state) return <div>Loading...</div>;
+  if (!state) return <div className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 flex justify-center items-center">Loading...</div>;
   const canAnswer = state.status === 'playing';
   const hiddenLabelFields = getHiddenLabelFields(state.corrupted);
 
